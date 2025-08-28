@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Love Rain Animation - Enhanced</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      background: radial-gradient(#4c0c0c, #000);
+      overflow: hidden;
+      font-family: sans-serif;
+      position: relative;
+      transition: background 2s ease-out; /* Transición para el fondo */
+    }
+
+    /* Fondo de estrellas */
+    body::before {
+      content: '';
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><circle cx="10" cy="10" r="1" fill="rgba(255,255,255,0.8)" /><circle cx="50" cy="30" r="0.8" fill="rgba(255,255,255,0.6)" /><circle cx="80" cy="60" r="1.2" fill="rgba(255,255,255,0.7)" /><circle cx="20" cy="90" r="0.7" fill="rgba(255,255,255,0.5)" /></svg>');
+      background-size: 50px 50px;
+      animation: moveStars 60s linear infinite;
+      z-index: 0;
+    }
+
+    @keyframes moveStars {
+      from {background-position: 0 0;}
+      to {background-position: 200px 200px;}
+    }
+
+    .container {
+      position: relative;
+      width: 300px;
+      height: 300px;
+      z-index: 10;
+    }
+
+    .heart-wrapper {
+      position: absolute;
+      left: 50%; /* Centrado inicialmente */
+      top: 50%; /* Centrado inicialmente */
+      transform: translate(-50%, -50%); /* Ajuste para centrar */
+      width: 300px;
+      height: 300px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      cursor: grab;
+      z-index: 10;
+      flex-direction: column;
+    }
+    .heart-wrapper.dragging {
+      cursor: grabbing;
+    }
+
+    .signature {
+      color: #ff4c4c;
+      font-size: 16px;
+      font-weight: bold;
+      margin-bottom: 10px;
+      text-shadow: 0 0 5px rgba(255, 76, 76, 0.7);
+    }
+
+    .heart {
+      position: relative;
+      width: 300px;
+      height: 300px;
+      transition: transform 0.3s ease;
+      z-index: 10;
+    }
+
+    .heart::before,
+    .heart::after {
+      content: '';
+      position: absolute;
+      width: 200px;
+      height: 300px;
+      background: #6a1629;
+      border-top-left-radius: 100px;
+      border-top-right-radius: 100px;
+      z-index: 1000;
+      animation: animateHeart 1s steps(1) infinite;
+    }
+
+    .heart::before {
+      top: -10px;
+      left: 20px;
+      transform: rotate(315deg);
+    }
+
+    .heart::after {
+      top: -10px;
+      left: 92px;
+      transform: rotate(45deg);
+    }
+
+    @keyframes animateHeart {
+      0%, 94%, 100% {
+        filter: none;
+      }
+      95% {
+        filter: drop-shadow(0 0 50px #f00) drop-shadow(0 0 150px #f00);
+        background: #f00;
+      }
+    }
+
+    .drop {
+      position: absolute;
+      width: 20px;
+      height: 20px;
+      background: #f00;
+      transform-origin: center;
+      animation: animateDrop 4s linear forwards;
+      z-index: 5;
+      filter: drop-shadow(0 0 10px rgba(255, 76, 76, 0.7)) drop-shadow(0 0 20px rgba(255, 0, 0, 0.5));
+      clip-path: polygon(50% 0%, 61% 15%, 75% 15%, 85% 30%, 85% 45%, 50% 100%, 15% 45%, 15% 30%, 25% 15%, 39% 15%);
+    }
+
+    .drop.star {
+      background: #FFD700;
+      filter: drop-shadow(0 0 10px rgba(255, 215, 0, 0.7)) drop-shadow(0 0 20px rgba(255, 215, 0, 0.5));
+      clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+    }
+
+    .drop::after {
+      content: '';
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      background: rgba(255, 0, 0, 0.5);
+      border-radius: 50%;
+      animation: dropTrail 1s linear infinite;
+      opacity: 0;
+    }
+
+    .drop.star::after {
+        background: rgba(255, 215, 0, 0.5);
+    }
+
+    @keyframes dropTrail {
+      0% { transform: scale(0); opacity: 0; }
+      50% { transform: scale(1); opacity: 1; }
+      100% { transform: scale(0); opacity: 0; }
+    }
+
+    @keyframes animateDrop {
+      0% {
+        opacity: 1;
+        transform: scale(1);
+      }
+      70% {
+        transform: translateY(calc(100vh - var(--drop-initial-y) - var(--drop-height))) scale(1);
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(calc(100vh - var(--drop-initial-y) - var(--drop-height))) scale(0);
+        opacity: 0;
+      }
+    }
+
+    .message {
+      position: absolute;
+      color: #ff4c4c;
+      font-size: 18px;
+      font-weight: bold;
+      animation: floatMsg 2s ease-out forwards;
+      z-index: 15;
+      pointer-events: none;
+      text-shadow: 0 0 5px rgba(255, 76, 76, 0.7), 0 0 10px rgba(255, 0, 0, 0.5);
+    }
+
+    @keyframes floatMsg {
+      0% { opacity: 1; transform: translateY(0) scale(1);}
+      100% { opacity: 0; transform: translateY(-100px) scale(1.3);}
+    }
+
+    .input-wrapper {
+      position: absolute;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 20;
+      display: flex;
+      gap: 10px;
+    }
+
+    .input-wrapper input[type="text"] {
+      padding: 10px;
+      border: 2px solid #ff4c4c;
+      background: rgba(0, 0, 0, 0.7);
+      color: #fff;
+      border-radius: 5px;
+      font-size: 16px;
+      outline: none;
+      width: 200px;
+    }
+
+    .input-wrapper input[type="text"]::placeholder {
+      color: rgba(255, 255, 255, 0.7);
+    }
+
+    .input-wrapper button {
+      padding: 10px 15px;
+      background: #ff4c4c;
+      color: #fff;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 16px;
+      transition: background 0.3s ease;
+    }
+
+    .input-wrapper button:hover {
+      background: #f00;
+    }
+
+    .overlay-message {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      color: #fff;
+      background: rgba(0, 0, 0, 0.7);
+      padding: 20px;
+      border-radius: 10px;
+      text-align: center;
+      font-size: 18px;
+      z-index: 30;
+      cursor: pointer;
+      transition: opacity 0.5s ease;
+      opacity: 1;
+    }
+
+    .overlay-message.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="overlay-message" id="overlay">
+    Toca o haz clic en cualquier lugar para empezar la magia 💖
+  </div>
+
+  <audio id="backgroundMusic" loop preload="auto">
+    <source src="T.mp3" type="audio/mpeg">
+    Tu navegador no soporta el elemento de audio.
+  </audio>
+
+  <div class="container">
+    <div class="heart-wrapper" id="heartWrapper">
+      <span class="signature">Creador: VIC PERSI</span>
+      <div class="heart"></div>
+    </div>
+  </div>
+
+  <div class="input-wrapper">
+    <input type="text" id="customMessageInput" placeholder="Escribe tu mensaje de amor...">
+    <button id="setCustomMessageBtn">Establecer</button>
+  </div>
+
+  <script>
+    const heart = document.querySelector('.heart');
+    const heartWrapper = document.getElementById('heartWrapper');
+    const body = document.body;
+    const backgroundMusic = document.getElementById('backgroundMusic');
+    const customMessageInput = document.getElementById('customMessageInput');
+    const setCustomMessageBtn = document.getElementById('setCustomMessageBtn');
+    const overlay = document.getElementById('overlay');
+
+    let messages = ['Love ❤️', 'Vic_Persi', 'Amor', '♥️', 'Te quiero', '♥️', 'Creador Vic_Persi', '♥️'];
+    let customMessage = '';
+    let isMouseDown = false;
+    let dropInterval;
+    let messageInterval;
+    let currentDropSpeed = 200;
+    let currentMessageSpeed = 500;
+    let audioPlayed = false;
+
+    // Función para iniciar el audio y la lluvia
+    function startExperience() {
+        if (audioPlayed) return;
+
+        backgroundMusic.volume = 0.3;
+        backgroundMusic.play().catch(e => console.log("Background music play failed:", e));
+        
+        startRain();
+        overlay.classList.add('hidden');
+        document.removeEventListener('mousedown', startExperience);
+        document.removeEventListener('touchstart', startExperience);
+        audioPlayed = true;
+    }
+
+    // Eventos para iniciar el audio y la lluvia al primer clic/toque
+    document.addEventListener('mousedown', startExperience);
+    document.addEventListener('touchstart', startExperience);
+
+    // Handle custom message
+    setCustomMessageBtn.addEventListener('click', () => {
+      if (customMessageInput.value.trim() !== '') {
+        customMessage = customMessageInput.value.trim();
+        messages.unshift(customMessage);
+        customMessageInput.value = '';
+        createMessage(customMessage);
+      }
+    });
+
+    // Animación hover del corazón
+    heartWrapper.addEventListener('mouseenter', () => {
+      heart.style.transform = 'scale(1.1)';
+      heartWrapper.style.cursor = 'grab';
+    });
+    heartWrapper.addEventListener('mouseleave', () => {
+      heart.style.transform = 'scale(1)';
+      if (!isDragging) heartWrapper.style.cursor = 'grab';
+    });
+
+    // Dragging functionality
+    let isDragging = false;
+    let offsetX, offsetY;
+
+    heartWrapper.addEventListener('mousedown', (e) => {
+      isDragging = true;
+      heartWrapper.classList.add('dragging');
+      const heartWrapperRect = heartWrapper.getBoundingClientRect();
+      offsetX = e.clientX - heartWrapperRect.left;
+      offsetY = e.clientY - heartWrapperRect.top;
+      heartWrapper.style.cursor = 'grabbing';
+      isMouseDown = true;
+      startAcceleratedRain();
+    });
+
+    document.addEventListener('mousemove', (e) => {
+      if (!isDragging) return;
+      
+      let newX = e.clientX - offsetX;
+      let newY = e.clientY - offsetY;
+
+      newX = Math.max(0, Math.min(newX, window.innerWidth - heartWrapper.offsetWidth));
+      newY = Math.max(0, Math.min(newY, window.innerHeight - heartWrapper.offsetHeight));
+
+      heartWrapper.style.left = `${newX}px`;
+      heartWrapper.style.top = `${newY}px`;
+
+      heartWrapper.style.transform = 'none';
+    });
+
+    document.addEventListener('mouseup', () => {
+      isDragging = false;
+      heartWrapper.classList.remove('dragging');
+      heartWrapper.style.cursor = 'grab';
+      isMouseDown = false;
+      stopAcceleratedRain();
+    });
+
+    // Función para crear gotas
+    function createDrop() {
+      const drop = document.createElement('div');
+      const isStar = Math.random() < 0.3;
+      drop.classList.add('drop');
+      if (isStar) {
+        drop.classList.add('star');
+      }
+
+      const heartRect = heartWrapper.getBoundingClientRect();
+      
+      const initialLeft = heartRect.left + (heartRect.width / 2) + (Math.random() - 0.5) * heartRect.width * 0.4;
+      const initialTop = heartRect.top + heartRect.height - 20;
+
+      const duration = Math.random() * 1 + 2;
+      const scale = Math.random() * 0.5 + 0.5;
+
+      drop.style.left = initialLeft + 'px';
+      drop.style.top = initialTop + 'px';
+
+      drop.style.setProperty('--drop-initial-y', initialTop + 'px');
+      drop.style.setProperty('--drop-height', drop.offsetHeight + 'px');
+
+      drop.style.animationDuration = duration + 's';
+      drop.style.transform = `scale(${scale})`;
+
+      document.body.appendChild(drop);
+
+      setTimeout(() => {
+        if (drop.parentNode === document.body) {
+            document.body.removeChild(drop);
+        }
+      }, duration * 1000);
+    }
+
+    // Función para mostrar mensajes flotantes
+    function createMessage(text = null) {
+      const msg = document.createElement('span');
+      msg.classList.add('message');
+      msg.textContent = text || messages[Math.floor(Math.random() * messages.length)];
+
+      const heartRect = heartWrapper.getBoundingClientRect();
+      const left = heartRect.left + Math.random() * (heartRect.width * 0.8) - (heartRect.width * 0.4);
+      const top = heartRect.top - 30;
+
+      msg.style.left = left + 'px';
+      msg.style.top = top + 'px';
+      document.body.appendChild(msg);
+
+      setTimeout(() => {
+        if (msg.parentNode === document.body) {
+            document.body.removeChild(msg);
+        }
+      }, 2000);
+    }
+
+    // Lluvia automática
+    function startRain() {
+      dropInterval = setInterval(() => {
+        createDrop();
+      }, currentDropSpeed);
+      messageInterval = setInterval(() => {
+        if(Math.random() < 0.5) createMessage();
+      }, currentMessageSpeed);
+    }
+
+    function stopRain() {
+      clearInterval(dropInterval);
+      clearInterval(messageInterval);
+    }
+
+    function startAcceleratedRain() {
+      stopRain();
+      currentDropSpeed = 50;
+      currentMessageSpeed = 150;
+      startRain();
+      changeBackgroundColor();
+    }
+
+    function stopAcceleratedRain() {
+      stopRain();
+      currentDropSpeed = 200;
+      currentMessageSpeed = 500;
+      startRain();
+      resetBackgroundColor();
+    }
+
+    // Lluvia al click
+    heart.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (!audioPlayed) {
+          startExperience();
+        }
+        for(let i = 0; i < 5; i++) {
+            createDrop();
+            createMessage();
+        }
+        changeBackgroundColor();
+        setTimeout(resetBackgroundColor, 500);
+    });
+
+    // Change background color on click
+    let originalBackgroundColor = 'radial-gradient(#4c0c0c, #000)';
+    let newBackgroundColor = 'radial-gradient(#8b0000, #330000)';
+
+    function changeBackgroundColor() {
+        body.style.background = newBackgroundColor;
+    }
+
+    function resetBackgroundColor() {
+        body.style.background = originalBackgroundColor;
+    }
+  </script>
+</body>
+</html>
+  </head>
+<body>
+    <audio id="bg-music" loop autoplay>
+        <source src="T.mp3" type="audio/mpeg">
+        Tu navegador no soporta el elemento de audio.
+    </audio>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const body = document.body;
+            const audio = document.getElementById('bg-music');
+            
+            // Configurar audio
+            audio.volume = 0.4;
+            audio.play().catch(e => console.log("La reproducción automática no está permitida"));
+
+ document.addEventListener('click', function() {
+                audio.play().catch(e => console.log("Audio no pudo reproducirse"));
+            }, { once: true });
+        });
+    </script>
+</body>
+</html>
